@@ -81,7 +81,11 @@ EncoderState encoderReceiveAnalyze() {
     else return ENCODER_DIFF_NO;
   }
 
-  temp_diff += ui.get_encoder_delta();
+  // Discard any partial count left over from the opposite direction.
+  const int8_t delta = ui.get_encoder_delta();
+  if ((temp_diff > 0 && delta < 0) || (temp_diff < 0 && delta > 0))
+    temp_diff = 0;
+  temp_diff += delta;
 
   const int8_t abs_diff = ABS(temp_diff);
   if (abs_diff >= ENCODER_PULSES_PER_STEP) {
